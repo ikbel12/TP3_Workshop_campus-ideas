@@ -1,0 +1,27 @@
+<div class="container my-4" *ngIf="suggestion; else notFound">
+  <h2 class="fw-bold mb-3">{{ suggestion.title }}</h2>
+
+  <div class="d-flex gap-3 mb-3 small">
+    <span class="text-primary fw-semibold">{{ suggestion.category }}</span>
+    <span class="text-muted">{{ suggestion.date | date:'dd MMM yyyy' }}</span>
+  </div>
+
+  <p class="text-muted">{{ suggestion.description }}</p>
+
+  <div class="mt-4">
+    <a class="btn btn-outline-secondary" routerLink="/listSuggestion">
+      ← Back to list
+    </a>
+  </div>
+</div>
+
+<ng-template #notFound>
+  <div class="container my-4 alert alert-danger">
+    Suggestion introuvable.
+    <div class="mt-3">
+      <a class="btn btn-outline-secondary" routerLink="/listSuggestion">
+        ← Back to list
+      </a>
+    </div>
+  </div>
+</ng-template>
