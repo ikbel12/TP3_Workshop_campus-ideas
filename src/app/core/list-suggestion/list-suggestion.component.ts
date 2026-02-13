@@ -9,13 +9,14 @@ import { SuggestionService } from '../services/suggestion.service';
 })
 export class ListSuggestionComponent implements OnInit {
 
-  searchText: string = '';
+  searchText = '';
   suggestions: Suggestion[] = [];
   favorites: Suggestion[] = [];
 
   constructor(private suggestionService: SuggestionService) {}
 
   ngOnInit(): void {
+    // ✅ utilise la même référence => les ajouts du form apparaissent directement
     this.suggestions = this.suggestionService.getAll();
   }
 
@@ -24,8 +25,9 @@ export class ListSuggestionComponent implements OnInit {
   }
 
   addToFavorites(s: Suggestion): void {
-    const exists = this.favorites.some(f => f.id === s.id);
-    if (!exists) this.favorites.push(s);
+    if (!this.favorites.some(f => f.id === s.id)) {
+      this.favorites.push(s);
+    }
   }
 
   get filteredSuggestions(): Suggestion[] {

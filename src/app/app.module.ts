@@ -9,6 +9,8 @@ import { FooterComponent } from './core/footer/footer.component';
 import { ListSuggestionComponent } from './core/list-suggestion/list-suggestion.component';
 import { HomeComponent } from './core/home/home.component';
 import { NotfoundComponent } from './core/notfound/notfound.component';
+import { SuggestionsModule } from './features/suggestions/suggestions.module';
+
 import { SuggestionDetailsComponent } from './core/suggestion-details/suggestion-details.component';
 
 @NgModule({
@@ -22,11 +24,14 @@ import { SuggestionDetailsComponent } from './core/suggestion-details/suggestion
     SuggestionDetailsComponent
   ],
   imports: [
-    BrowserModule,
-    AppRoutingModule,
-    FormsModule
-  ],
+  BrowserModule,
+  AppRoutingModule,
+  FormsModule,
+  SuggestionsModule
+],
+
   providers: [],
   bootstrap: [AppComponent]
+  
 })
 export class AppModule { }

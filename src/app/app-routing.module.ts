@@ -4,6 +4,7 @@ import { HomeComponent } from './core/home/home.component';
 import { NotfoundComponent } from './core/notfound/notfound.component';
 import { ListSuggestionComponent } from './core/list-suggestion/list-suggestion.component';
 import { SuggestionDetailsComponent } from './core/suggestion-details/suggestion-details.component';
+import { SuggestionFormComponent } from './features/suggestions/suggestion-form/suggestion-form.component';
 
 const routes: Routes = [
   { path: '', redirectTo: 'home', pathMatch: 'full' },
@@ -12,11 +13,14 @@ const routes: Routes = [
 
   { path: 'listSuggestion', component: ListSuggestionComponent },
 
-  // ✅ route paramétrée pour Details
   { path: 'listSuggestion/:id', component: SuggestionDetailsComponent },
+
+  // Route formulaire
+  { path: 'addSuggestion', component: SuggestionFormComponent },
 
   { path: '**', component: NotfoundComponent }
 ];
+
 
 @NgModule({
   imports: [RouterModule.forRoot(routes)],

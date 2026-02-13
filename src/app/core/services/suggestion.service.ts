@@ -49,4 +49,14 @@ export class SuggestionService {
   getById(id: number): Suggestion | undefined {
     return this.suggestions.find(s => s.id === id);
   }
+
+  // ✅ AJOUTS
+  addSuggestion(s: Suggestion): void {
+    this.suggestions.push(s);
+  }
+
+  getNextId(): number {
+    if (this.suggestions.length === 0) return 1;
+    return Math.max(...this.suggestions.map(x => x.id)) + 1;
+  }
 }

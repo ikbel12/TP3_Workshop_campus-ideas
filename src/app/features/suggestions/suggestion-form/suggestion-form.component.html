@@ -1,0 +1,97 @@
+<div class="container my-5">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-10 col-lg-8">
+
+      <div class="card shadow-sm border-0 form-card">
+        <div class="card-body p-4 p-md-5">
+
+          <h3 class="fw-bold mb-4 text-center">Ajouter une suggestion</h3>
+
+          <form [formGroup]="suggestionForm" (ngSubmit)="onSubmit()">
+
+            <!-- Titre -->
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Titre :</label>
+              <input
+                type="text"
+                class="form-control form-control-lg"
+                formControlName="title"
+                placeholder="Ex: Améliorer la cafétéria"
+              />
+
+              <div class="text-danger small mt-1" *ngIf="f['title'].touched && f['title'].invalid">
+                <div *ngIf="f['title'].errors?.['required']">Le titre est obligatoire.</div>
+                <div *ngIf="f['title'].errors?.['minlength']">Le titre doit contenir au minimum 5 caractères.</div>
+                <div *ngIf="f['title'].errors?.['pattern']">
+                  Le titre doit commencer par une majuscule et contenir uniquement des lettres.
+                </div>
+              </div>
+            </div>
+
+            <!-- Description -->
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Description :</label>
+              <textarea
+                class="form-control form-control-lg"
+                rows="4"
+                formControlName="description"
+                placeholder="Décrivez votre suggestion (min 30 caractères)..."
+              ></textarea>
+
+              <div class="text-danger small mt-1" *ngIf="f['description'].touched && f['description'].invalid">
+                <div *ngIf="f['description'].errors?.['required']">La description est obligatoire.</div>
+                <div *ngIf="f['description'].errors?.['minlength']">La description doit contenir au minimum 30 caractères.</div>
+              </div>
+            </div>
+
+            <!-- Catégorie -->
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Catégorie :</label>
+              <select class="form-select form-select-lg" formControlName="category">
+                <option value="">-- Sélectionnez une catégorie --</option>
+                <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+              </select>
+
+              <div class="text-danger small mt-1" *ngIf="f['category'].touched && f['category'].invalid">
+                La catégorie est obligatoire.
+              </div>
+            </div>
+
+            <!-- Date -->
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Date :</label>
+              <input
+                type="text"
+                class="form-control form-control-lg"
+                [value]="suggestionForm.get('date')?.value | date:'dd/MM/yyyy'"
+                readonly
+              />
+            </div>
+
+            <!-- Status -->
+            <div class="mb-4">
+              <label class="form-label fw-semibold">Status :</label>
+              <input
+                type="text"
+                class="form-control form-control-lg"
+                [value]="suggestionForm.get('status')?.value"
+                readonly
+              />
+            </div>
+
+            <!-- Submit -->
+            <div class="d-flex justify-content-start">
+              <button type="submit" class="btn btn-primary btn-lg px-4"
+                      [disabled]="suggestionForm.invalid">
+                Soumettre
+              </button>
+            </div>
+
+          </form>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
