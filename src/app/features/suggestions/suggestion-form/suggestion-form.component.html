@@ -5,7 +5,10 @@
       <div class="card shadow-sm border-0 form-card">
         <div class="card-body p-4 p-md-5">
 
-          <h3 class="fw-bold mb-4 text-center">Ajouter une suggestion</h3>
+          <!-- ✅ TITRE DYNAMIQUE (Partie B) -->
+          <h3 class="fw-bold mb-4 text-center">
+            {{ editId ? 'Modifier la suggestion' : 'Ajouter une suggestion' }}
+          </h3>
 
           <form [formGroup]="suggestionForm" (ngSubmit)="onSubmit()">
 
@@ -83,7 +86,8 @@
             <div class="d-flex justify-content-start">
               <button type="submit" class="btn btn-primary btn-lg px-4"
                       [disabled]="suggestionForm.invalid">
-                Soumettre
+                <!-- ✅ TEXTE DYNAMIQUE (Partie B) -->
+                {{ editId ? 'Save' : 'Soumettre' }}
               </button>
             </div>
 

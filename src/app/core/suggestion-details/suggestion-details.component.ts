@@ -16,10 +16,13 @@ export class SuggestionDetailsComponent implements OnInit {
     private suggestionService: SuggestionService
   ) {}
 
-  ngOnInit(): void {
-    this.route.paramMap.subscribe(params => {
-      const id = Number(params.get('id'));
-      this.suggestion = this.suggestionService.getById(id);
+ ngOnInit(): void {
+  this.route.paramMap.subscribe(params => {
+    const id = Number(params.get('id'));
+
+    this.suggestionService.getSuggestionsList().subscribe((list: Suggestion[]) => {
+      this.suggestion = list.find((s: Suggestion) => s.id === id);
     });
-  }
+  });
+}
 }

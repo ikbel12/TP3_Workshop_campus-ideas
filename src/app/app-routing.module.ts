@@ -18,6 +18,8 @@ const routes: Routes = [
   // Route formulaire
   { path: 'addSuggestion', component: SuggestionFormComponent },
 
+  { path: 'addSuggestion/:id', component: SuggestionFormComponent },
+  
   { path: '**', component: NotfoundComponent }
 ];
 

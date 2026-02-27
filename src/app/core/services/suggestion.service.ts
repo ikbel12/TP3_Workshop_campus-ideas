@@ -1,8 +1,16 @@
 import { Injectable } from '@angular/core';
 import { Suggestion } from '../../models/suggestion';
 
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
+
 @Injectable({ providedIn: 'root' })
 export class SuggestionService {
+
+  suggestionUrl = 'http://localhost:3000/suggestions';
+
+  // ✅ GARDER ta liste statique
   private suggestions: Suggestion[] = [
     {
       id: 1,
@@ -42,6 +50,12 @@ export class SuggestionService {
     }
   ];
 
+  constructor(private http: HttpClient) {}
+
+  // =========================
+  // ✅ TES MÉTHODES (statique)
+  // =========================
+
   getAll(): Suggestion[] {
     return this.suggestions;
   }
@@ -50,13 +64,51 @@ export class SuggestionService {
     return this.suggestions.find(s => s.id === id);
   }
 
-  // ✅ AJOUTS
-  addSuggestion(s: Suggestion): void {
+  // ✅ Renommée pour ne pas entrer en conflit avec addSuggestion() API
+  addSuggestionLocal(s: Suggestion): void {
     this.suggestions.push(s);
   }
 
   getNextId(): number {
     if (this.suggestions.length === 0) return 1;
     return Math.max(...this.suggestions.map(x => x.id)) + 1;
+  }
+
+  // =========================
+  // ✅ WORKSHOP 5 CRUD (API)
+  // =========================
+
+  getSuggestionsList(): Observable<Suggestion[]> {
+    return this.http.get<Suggestion[]>(this.suggestionUrl);
+  }
+
+  getSuggestionById(id: number): Observable<Suggestion> {
+    return this.http
+      .get<{ success: boolean; suggestion: Suggestion }>(`${this.suggestionUrl}/${id}`)
+      .pipe(map(res => res.suggestion));
+  }
+
+  deleteSuggestion(id: number): Observable<any> {
+    return this.http.delete(`${this.suggestionUrl}/${id}`);
+  }
+
+  // POST (API) - ton ancienne méthode
+  addSuggestionApi(s: Suggestion): Observable<Suggestion> {
+    return this.http.post<Suggestion>(this.suggestionUrl, s);
+  }
+
+  // ✅ PARTIE C : Alias pour coller au workshop (POST)
+  addSuggestion(s: Suggestion): Observable<Suggestion> {
+    return this.addSuggestionApi(s);
+  }
+
+  updateSuggestion(id: number, s: Suggestion): Observable<Suggestion> {
+    return this.http.put<Suggestion>(`${this.suggestionUrl}/${id}`, s);
+  }
+
+  updateLikes(s: Suggestion): Observable<Suggestion> {
+    const currentLikes = (s.nbLikes ?? 0);
+    const updated: Suggestion = { ...s, nbLikes: currentLikes + 1 };
+    return this.http.put<Suggestion>(`${this.suggestionUrl}/${s.id}`, updated);
   }
 }

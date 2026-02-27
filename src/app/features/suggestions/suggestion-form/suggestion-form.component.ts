@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 
 import { Suggestion } from '../../../models/suggestion';
 import { SuggestionService } from '../../../core/services/suggestion.service';
@@ -13,6 +13,9 @@ import { SuggestionService } from '../../../core/services/suggestion.service';
 export class SuggestionFormComponent implements OnInit {
 
   suggestionForm!: FormGroup;
+
+  // ✅ si editId existe => mode UPDATE
+  editId: number | null = null;
 
   categories: string[] = [
     'Infrastructure et bâtiments',
@@ -30,10 +33,12 @@ export class SuggestionFormComponent implements OnInit {
   constructor(
     private fb: FormBuilder,
     private suggestionService: SuggestionService,
-    private router: Router
+    private router: Router,
+    private route: ActivatedRoute
   ) {}
 
   ngOnInit(): void {
+    // ✅ construire le form (même chose que toi)
     this.suggestionForm = this.fb.group({
       title: ['', [
         Validators.required,
@@ -46,11 +51,26 @@ export class SuggestionFormComponent implements OnInit {
       ]],
       category: ['', Validators.required],
 
-      // readonly (affichés) + inclus à la soumission via getRawValue()
       date: [{ value: new Date(), disabled: true }],
       status: [{ value: 'en_attente', disabled: true }]
-
     });
+
+    // ✅ détecter si on est en mode update
+    const idParam = this.route.snapshot.paramMap.get('id');
+    if (idParam) {
+      this.editId = Number(idParam);
+
+      // ✅ Workshop 5 : pré-remplir le formulaire avec patchValue
+      this.suggestionService.getSuggestionById(this.editId).subscribe((data: Suggestion) => {
+        this.suggestionForm.patchValue({
+          title: data.title,
+          description: data.description,
+          category: data.category,
+          date: new Date(data.date),
+          status: data.status
+        });
+      });
+    }
   }
 
   onSubmit(): void {
@@ -58,20 +78,41 @@ export class SuggestionFormComponent implements OnInit {
 
     const raw = this.suggestionForm.getRawValue();
 
-    const newSuggestion: Suggestion = {
-      id: this.suggestionService.getNextId(),  // auto-incrément
-      title: raw.title,
-      description: raw.description,
-      category: raw.category,
-      date: raw.date,                          // date système
-      status: raw.status,                      // en attente
-      nbLikes: 0                               // non affiché dans le form
-    };
+    // ⚠️ nbLikes ne figure pas dans le form => si update, on doit le garder
+    if (this.editId !== null) {
+      // ✅ MODE UPDATE (PUT)
+      this.suggestionService.getSuggestionById(this.editId).subscribe((old: Suggestion) => {
+        const updated: Suggestion = {
+          id: this.editId!,
+          title: raw.title,
+          description: raw.description,
+          category: raw.category,
+          date: raw.date,
+          status: raw.status,
+          nbLikes: old.nbLikes // garder l'ancien nbLikes
+        };
 
-    this.suggestionService.addSuggestion(newSuggestion);
+        this.suggestionService.updateSuggestion(this.editId!, updated).subscribe(() => {
+          this.router.navigate(['/listSuggestion']);
+        });
+      });
 
-    // redirection vers la liste
-    this.router.navigate(['/listSuggestion']);
+    } else {
+      // ✅ MODE ADD (POST)
+      const newSuggestion: Suggestion = {
+        id: 0,
+        title: raw.title,
+        description: raw.description,
+        category: raw.category,
+        date: raw.date,
+        status: raw.status,
+        nbLikes: 0
+      };
+
+     this.suggestionService.addSuggestion(newSuggestion).subscribe(() => {
+  this.router.navigate(['/listSuggestion']);
+});
+    }
   }
 
   get f() {

@@ -12,7 +12,7 @@ import { NotfoundComponent } from './core/notfound/notfound.component';
 import { SuggestionsModule } from './features/suggestions/suggestions.module';
 
 import { SuggestionDetailsComponent } from './core/suggestion-details/suggestion-details.component';
-
+import { provideHttpClient } from '@angular/common/http';
 @NgModule({
   declarations: [
     AppComponent,
@@ -30,7 +30,7 @@ import { SuggestionDetailsComponent } from './core/suggestion-details/suggestion
   SuggestionsModule
 ],
 
-  providers: [],
+  providers: [provideHttpClient()],
   bootstrap: [AppComponent]
   
 })

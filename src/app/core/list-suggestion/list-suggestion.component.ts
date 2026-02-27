@@ -16,12 +16,20 @@ export class ListSuggestionComponent implements OnInit {
   constructor(private suggestionService: SuggestionService) {}
 
   ngOnInit(): void {
-    // ✅ utilise la même référence => les ajouts du form apparaissent directement
-    this.suggestions = this.suggestionService.getAll();
+    this.loadSuggestions();
+  }
+
+  // ✅ fonction centrale pour recharger la liste
+  loadSuggestions(): void {
+    this.suggestionService.getSuggestionsList().subscribe((data: Suggestion[]) => {
+      this.suggestions = data;
+    });
   }
 
   like(s: Suggestion): void {
-    s.nbLikes++;
+    this.suggestionService.updateLikes(s).subscribe(() => {
+      this.loadSuggestions(); // refresh automatique
+    });
   }
 
   addToFavorites(s: Suggestion): void {
@@ -44,5 +52,11 @@ export class ListSuggestionComponent implements OnInit {
     if (status === 'acceptee') return 'ACCEPTÉE';
     if (status === 'refusee') return 'REFUSÉE';
     return 'EN ATTENTE';
+  }
+
+  delete(id: number): void {
+    this.suggestionService.deleteSuggestion(id).subscribe(() => {
+      this.loadSuggestions(); // refresh automatique
+    });
   }
 }
